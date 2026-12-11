@@ -1,0 +1,30 @@
+# Python harness
+python-harness/.venv/
+python-harness/.pytest_cache/
+python-harness/artifacts/
+python-harness/models/
+**/__pycache__/
+*.py[cod]
+
+# Android / Gradle
+android-app/.gradle/
+android-app/build/
+android-app/app/build/
+android-app/local.properties
+android-app/.idea/
+*.iml
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.keystore
+*.jks
+
+# Large downloaded ONNX / AAR binaries (fetched via scripts/download_models.*)
+android-app/app/libs/*.aar
+android-app/app/src/main/assets/models/*.onnx
+
+# OS / Editor
+.DS_Store
+Thumbs.db

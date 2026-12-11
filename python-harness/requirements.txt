@@ -1,0 +1,5 @@
+numpy>=1.26.0
+soundfile>=0.12.1
+pytest>=8.0.0
+# Optional full offline neural STT/TTS/VAD engine (install via scripts/download_models):
+# sherpa-onnx>=1.10.0

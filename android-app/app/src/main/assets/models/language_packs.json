@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "vad": {
+    "engine": "silero_vad_v5",
+    "model_file": "silero_vad.onnx",
+    "sample_rate_hz": 16000,
+    "threshold": 0.50,
+    "min_silence_duration_s": 0.45,
+    "min_speech_duration_s": 0.25,
+    "window_size": 512
+  },
+  "language_packs": [
+    {
+      "lang_id": 0,
+      "code": "en",
+      "name": "English",
+      "script": "Latin",
+      "unicode_base": 0,
+      "bundled_default": true,
+      "stt_model": "stt-en-zipformer-int8",
+      "tts_model": "tts-en-piper-lessac-low",
+      "approx_size_mb": 42
+    },
+    {
+      "lang_id": 1,
+      "code": "hi",
+      "name": "Hindi",
+      "script": "Devanagari",
+      "unicode_base": 2304,
+      "bundled_default": true,
+      "stt_model": "stt-hi-indic-conformer-int8",
+      "tts_model": "tts-hi-piper-rohan-medium",
+      "approx_size_mb": 54
+    },
+    {
+      "lang_id": 2,
+      "code": "ta",
+      "name": "Tamil",
+      "script": "Tamil",
+      "unicode_base": 2944,
+      "bundled_default": true,
+      "stt_model": "stt-ta-indic-conformer-int8",
+      "tts_model": "tts-ta-vits-mms-int8",
+      "approx_size_mb": 56
+    },
+    {
+      "lang_id": 3,
+      "code": "te",
+      "name": "Telugu",
+      "script": "Telugu",
+      "unicode_base": 3072,
+      "bundled_default": false,
+      "stt_model": "stt-te-indic-conformer-int8",
+      "tts_model": "tts-te-piper-maya-medium",
+      "approx_size_mb": 55
+    },
+    {
+      "lang_id": 4,
+      "code": "bn",
+      "name": "Bengali",
+      "script": "Bengali",
+      "unicode_base": 2432,
+      "bundled_default": false,
+      "stt_model": "stt-bn-indic-conformer-int8",
+      "tts_model": "tts-bn-vits-mms-int8",
+      "approx_size_mb": 55
+    },
+    {
+      "lang_id": 5,
+      "code": "mr",
+      "name": "Marathi",
+      "script": "Devanagari",
+      "unicode_base": 2304,
+      "bundled_default": false,
+      "stt_model": "stt-mr-indic-conformer-int8",
+      "tts_model": "tts-mr-vits-mms-int8",
+      "approx_size_mb": 54
+    },
+    {
+      "lang_id": 6,
+      "code": "gu",
+      "name": "Gujarati",
+      "script": "Gujarati",
+      "unicode_base": 2688,
+      "bundled_default": false,
+      "stt_model": "stt-gu-indic-conformer-int8",
+      "tts_model": "tts-gu-vits-mms-int8",
+      "approx_size_mb": 53
+    },
+    {
+      "lang_id": 7,
+      "code": "kn",
+      "name": "Kannada",
+      "script": "Kannada",
+      "unicode_base": 3200,
+      "bundled_default": false,
+      "stt_model": "stt-kn-indic-conformer-int8",
+      "tts_model": "tts-kn-vits-mms-int8",
+      "approx_size_mb": 54
+    },
+    {
+      "lang_id": 8,
+      "code": "ml",
+      "name": "Malayalam",
+      "script": "Malayalam",
+      "unicode_base": 3328,
+      "bundled_default": false,
+      "stt_model": "stt-ml-indic-conformer-int8",
+      "tts_model": "tts-ml-piper-arjun-medium",
+      "approx_size_mb": 56
+    },
+    {
+      "lang_id": 9,
+      "code": "or",
+      "name": "Odia",
+      "script": "Odia",
+      "unicode_base": 2816,
+      "bundled_default": false,
+      "stt_model": "stt-or-indic-conformer-int8",
+      "tts_model": "tts-or-vits-mms-int8",
+      "approx_size_mb": 52
+    },
+    {
+      "lang_id": 10,
+      "code": "pa",
+      "name": "Punjabi",
+      "script": "Gurmukhi",
+      "unicode_base": 2560,
+      "bundled_default": false,
+      "stt_model": "stt-pa-indic-conformer-int8",
+      "tts_model": "tts-pa-vits-mms-int8",
+      "approx_size_mb": 52
+    }
+  ]
+}
