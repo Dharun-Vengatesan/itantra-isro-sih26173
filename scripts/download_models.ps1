@@ -5,6 +5,8 @@ $RootDir = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $PyModels = Join-Path $RootDir "python-harness\models"
 $AndroidAssets = Join-Path $RootDir "android-app\app\src\main\assets\models"
 $AndroidLibs = Join-Path $RootDir "android-app\app\libs"
+$PyExe = Join-Path $RootDir "python-harness\.venv\Scripts\python.exe"
+if (-not (Test-Path $PyExe)) { $PyExe = "python" }
 
 New-Item -ItemType Directory -Force -Path $PyModels, $AndroidAssets, $AndroidLibs | Out-Null
 
@@ -23,7 +25,10 @@ $TtsArchive = Join-Path $env:TEMP "vits-piper-en_US-lessac-low.tar.bz2"
 Fetch-File "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-lessac-low.tar.bz2" $TtsArchive
 $TtsDir = Join-Path $PyModels "tts-en"
 New-Item -ItemType Directory -Force -Path $TtsDir | Out-Null
-tar -xjf $TtsArchive -C $TtsDir --strip-components=1
+
+# Extract .tar.bz2 via Python stdlib (Windows tar.exe lacks bzip2 filter by default)
+& $PyExe -c "import tarfile, pathlib; dst=pathlib.Path(r'$TtsDir'); tf=tarfile.open(r'$TtsArchive','r:bz2'); members=[m for m in tf.getmembers() if '/' in m.name]; [setattr(m,'name', m.name.split('/',1)[1]) for m in members]; tf.extractall(dst, [m for m in members if m.name], filter='data')"
+if ($LASTEXITCODE -ne 0) { throw "Failed extracting $TtsArchive" }
 
 Write-Host "[3/3] Downloading sherpa-onnx-2.0.4.aar for Android..."
 $AarDest = Join-Path $AndroidLibs "sherpa-onnx-2.0.4.aar"

@@ -31,6 +31,50 @@ from link_simulator import LinkConfig, LossyLinkSimulator
 SAMPLE_RATE_HZ = 16000
 
 
+def detect_speech_segments(
+    audio: np.ndarray,
+    sample_rate: int = SAMPLE_RATE_HZ,
+    silero_vad_path: Optional[Path] = None,
+) -> Tuple[List[Tuple[int, int]], str]:
+    """Use Silero VAD ONNX via sherpa-onnx when available, else RMS energy/hangover VAD."""
+    if silero_vad_path and silero_vad_path.exists() and sample_rate == 16000:
+        try:
+            import sherpa_onnx  # type: ignore
+
+            vcfg = sherpa_onnx.VadModelConfig(
+                silero_vad=sherpa_onnx.SileroVadModelConfig(
+                    model=str(silero_vad_path),
+                    threshold=0.5,
+                    min_silence_duration=0.35,
+                    min_speech_duration=0.20,
+                    window_size=512,
+                ),
+                sample_rate=16000,
+            )
+            vad = sherpa_onnx.VoiceActivityDetector(vcfg, buffer_size_in_seconds=30)
+            window = 512
+            segments: List[Tuple[int, int]] = []
+            for idx in range(0, len(audio), window):
+                chunk = audio[idx : idx + window]
+                if len(chunk) < window:
+                    chunk = np.pad(chunk, (0, window - len(chunk)))
+                vad.accept_waveform(chunk.tolist())
+                while not vad.empty():
+                    seg = vad.front
+                    segments.append((seg.start, seg.start + len(seg.samples)))
+                    vad.pop()
+            vad.flush()
+            while not vad.empty():
+                seg = vad.front
+                segments.append((seg.start, seg.start + len(seg.samples)))
+                vad.pop()
+            if segments:
+                return segments, "silero-vad-onnx"
+        except Exception:
+            pass
+    return detect_speech_segments_rms(audio, sample_rate=sample_rate), "rms-vad-fallback"
+
+
 def detect_speech_segments_rms(
     audio: np.ndarray,
     sample_rate: int = SAMPLE_RATE_HZ,
@@ -78,14 +122,15 @@ def synthesize_offline_speech_wav(
     otherwise generates a deterministic multi-formant harmonic speech-cadence WAV.
     """
     t0 = time.perf_counter()
-    if sherpa_tts_dir and (sherpa_tts_dir / "model.onnx").exists():
+    onnx_path = next(sherpa_tts_dir.glob("*.onnx"), None) if sherpa_tts_dir else None
+    if sherpa_tts_dir and onnx_path and onnx_path.exists():
         try:
             import sherpa_onnx  # type: ignore
 
             cfg = sherpa_onnx.OfflineTtsConfig(
                 model=sherpa_onnx.OfflineTtsModelConfig(
                     vits=sherpa_onnx.OfflineTtsVitsModelConfig(
-                        model=str(sherpa_tts_dir / "model.onnx"),
+                        model=str(onnx_path),
                         tokens=str(sherpa_tts_dir / "tokens.txt"),
                         data_dir=str(sherpa_tts_dir / "espeak-ng-data"),
                     ),
@@ -95,9 +140,10 @@ def synthesize_offline_speech_wav(
             )
             tts = sherpa_onnx.OfflineTts(cfg)
             generated = tts.generate(text, sid=0, speed=1.0)
-            audio = np.asarray(generated.samples, dtype=np.float32)
-            sf.write(str(out_path), audio, generated.sample_rate)
-            return audio, (time.perf_counter() - t0) * 1000.0, "sherpa-onnx-piper-vits"
+            if len(generated.samples) > 0:
+                audio = np.asarray(generated.samples, dtype=np.float32)
+                sf.write(str(out_path), audio, generated.sample_rate)
+                return audio, (time.perf_counter() - t0) * 1000.0, "sherpa-onnx-piper-vits"
         except Exception:
             pass
 
@@ -233,9 +279,12 @@ def run_loopback(
         )
         sample_rate = SAMPLE_RATE_HZ
 
-    # 2. VAD Segmentation
+    # 2. VAD Segmentation (Silero VAD ONNX when present, else RMS VAD)
     t_vad0 = time.perf_counter()
-    segments = detect_speech_segments_rms(audio, sample_rate=sample_rate)
+    silero_path = (models_dir / "silero_vad.onnx") if models_dir else None
+    segments, vad_backend = detect_speech_segments(
+        audio, sample_rate=sample_rate, silero_vad_path=silero_path
+    )
     vad_ms = (time.perf_counter() - t_vad0) * 1000.0
     if segments:
         start, end = segments[0][0], segments[-1][1]
